@@ -15,6 +15,7 @@ related_entries:
 - **See what people are telling you.** Turn responses into customizable [charts and insights](#form-summaries) inside the Control Panel.
 - **Put submissions to work.** Send them directly to [Google Sheets, HubSpot, Mailchimp, Slack, and more](#connections).
 - **Collect better data.** Add [address autocomplete](#address-fieldtype) and additional fieldtypes.
+- **Take payments.** Charge people with [Stripe](#payments) right inside your form, as they submit it.
 
 You can try every Forms Pro feature locally for free. When you're ready, installation takes two commands.
 
@@ -162,6 +163,219 @@ You can find the suggestions dropdown's markup in the published view:
 Forms Pro applies the roles, IDs, and ARIA state itself, so restyling can't break the combobox. Since the active option is marked with `aria-selected`, Tailwind's `aria-selected:` variant is enough for the highlight state.
 
 The dropdown is inserted directly after the "Line 1" input, so give that field's wrapper `position: relative` to position it.
+
+## Payments
+
+Forms Pro can take a payment with [Stripe](https://stripe.com) as part of your form. Add a **Stripe Payment** field, and visitors pay right there on the page when they submit — no redirect to a separate checkout.
+
+It's handy for event tickets, deposits, registration fees, donations and anything else where the answers and the money belong together.
+
+### Setting up Stripe
+
+First, install Stripe's PHP library:
+
+```bash
+composer require stripe/stripe-php
+```
+
+Then grab your publishable and secret keys from the [API keys](https://dashboard.stripe.com/apikeys) page of the Stripe Dashboard, and add them to your `.env`:
+
+```env
+FORMS_PRO_STRIPE_KEY=pk_live_...
+FORMS_PRO_STRIPE_SECRET=sk_live_...
+FORMS_PRO_STRIPE_WEBHOOK_SECRET=whsec_...
+```
+
+The Stripe Payment fieldtype appears in the form builder once both keys are set. Use your `pk_test_` and `sk_test_` keys while you're building, so you can pay with [Stripe's test cards](https://docs.stripe.com/testing).
+
+#### The webhook
+
+Next, add a webhook endpoint under [Workbench → Webhooks](https://dashboard.stripe.com/webhooks) in the Stripe Dashboard, pointing at:
+
+```
+https://example.com/!/forms-pro/payments/stripe/webhook
+```
+
+Select these events:
+
+- `payment_intent.succeeded`
+- `payment_intent.payment_failed`
+- `payment_intent.processing`
+- `charge.refunded`
+
+Then copy the endpoint's signing secret into `FORMS_PRO_STRIPE_WEBHOOK_SECRET`. The endpoint will return a 404 until the signing secret has been set.
+
+When a visitor pays, Stripe sends them back to your site and Forms Pro finalizes their submission there and then. _So why bother with a webhook?_ Because that return trip doesn't always happen. The webhook is how Forms Pro hears about:
+
+- Visitors who pay and then close the tab before they get back to your site.
+- Payment methods that take a moment to confirm, and succeed or fail after the visitor has gone.
+- Refunds you make in the Stripe Dashboard, so the Control Panel shows them as refunded.
+
+Without it, those submissions stay unfinished, and their payment status goes stale.
+
+:::tip
+Stripe can't reach your local machine, so use the [Stripe CLI](https://docs.stripe.com/stripe-cli) to forward events while you're developing:
+
+```bash
+stripe listen \
+  --events payment_intent.succeeded,payment_intent.payment_failed,payment_intent.processing,charge.refunded \
+  --forward-to 'http://localhost/!/forms-pro/payments/stripe/webhook'
+```
+
+It prints a `whsec_` signing secret when it starts. Use that as your `FORMS_PRO_STRIPE_WEBHOOK_SECRET` locally.
+:::
+
+### The Stripe Payment field
+
+Add a **Stripe Payment** field to your form in the form builder, and configure:
+
+- **Amount** — charge a **Fixed amount**, or take it **From a field**, like a Number field asking how many tickets they'd like. The amount from a field updates on the page as the visitor types.
+- **Currency** — the currency to charge in.
+- **Description** — shown on the payment in Stripe and on the receipt. Type `@` to insert your form's fields, like _"@Tickets tickets for @Name"_.
+- **Email Field** — Stripe sends a receipt to the address entered in this field.
+
+A form can only have **one** payment field, and it must be on the **last page**. Visitors fill out everything else first, and pay when they submit the final page.
+
+If the field is hidden by its conditions, or the amount works out to zero, no payment is taken and the form submits as normal.
+
+The amount is always worked out again on the server when the form is submitted, so visitors can't tamper with it.
+
+Forms Pro offers the payment methods you've turned on in your Stripe Dashboard, apart from bank debits and vouchers that take days to clear.
+
+:::warning
+The submission is only finalized once the payment succeeds. Until then it's stored as a [partial submission](/frontend/forms#partial-submissions), so the [`SubmissionFinalized`](/backend-apis/events#submissionfinalized) event and connections only run once someone's payment has gone through.
+:::
+
+### The front-end
+
+Provided you're rendering your form with the `{{ form:create }}` tag and looping through `{{ fields }}` (or `{{ form:fields }}`) to output each `{{ field }}`, you **don't need to make any changes to your template**. When there's something to pay, Forms Pro's JS takes over submitting the form.
+
+You'll need to publish that JS and add it to your layout, if you haven't already for the [Address fieldtype](#customizing-the-front-end) or the [Alpine drivers](#submitting-with-javascript):
+
+```bash
+php artisan vendor:publish --tag=forms-pro-frontend
+```
+
+```html
+<script src="/vendor/forms-pro/frontend/js/forms-pro.js"></script>
+```
+
+It loads Stripe.js for you when a form has a payment field. If you add a payment field to the page after it's loaded, call `window.FormsPro.initPayments()` to mount it.
+
+```antlers
+{{ form:tickets }}
+    {{ if success }}
+        <p>{{ success }}</p>
+    {{ /if }}
+
+    {{ fields }}
+        <div>
+            <label>{{ display }}</label>
+            {{ field }}
+            {{ if error }}
+                <p>{{ error }}</p>
+            {{ /if }}
+        </div>
+    {{ /fields }}
+
+    <button>Pay</button>
+{{ /form:tickets }}
+```
+
+Once the payment goes through, the visitor ends up wherever the form would normally take them, with `success` set as usual. If it's declined, they're sent back to the form with their answers filled in and the error shown under the payment field.
+
+Payments work the same way with the [`forms_pro_alpine` and `forms_pro_alpine_precognition` drivers](#submitting-with-javascript) and on [Automagic Forms](#automagic-forms), without any extra setup.
+
+:::tip
+Talking to Stripe can take a second or two, so you may want your submit button to look like it's loading in the meantime. While it works, Forms Pro disables the form's submit buttons and sets `aria-busy` on the `<form>`, so you can style either of those.
+:::
+
+### Customizing the payment field
+
+The payment field is rendered from a view you can publish and edit, just like the [Address fieldtype](#customizing-the-front-end):
+
+```bash
+php artisan vendor:publish --tag=forms-pro-fields
+```
+
+You'll find it at `resources/views/vendor/forms-pro/forms/fields/stripe_payment.antlers.html` (or `.blade.php`):
+
+```antlers
+<div
+    data-forms-pro-payment
+    data-config="{{ stripe | entities }}"
+    data-layout="tabs"
+    data-appearance="{}"
+>
+    <div data-payment-element></div>
+    <p data-payment-error role="alert" {{ unless error }}hidden{{ /unless }}>{{ error }}</p>
+</div>
+```
+
+Forms Pro binds what it needs to `data` attributes, so as long as you keep them, you're free to customize the markup:
+
+- `data-forms-pro-payment` — the root element. It must be inside the `<form>`.
+- `data-config` — configuration, passed through from the fieldtype.
+- `data-layout` — how payment methods are listed: `tabs`, `accordion` or `auto`.
+- `data-appearance` — [Stripe Appearance API](https://docs.stripe.com/elements/appearance-api) options as JSON, for matching the payment form to your site's colors and fonts.
+- `data-payment-element` — where Stripe's [Payment Element](https://docs.stripe.com/payments/payment-element) is mounted.
+- `data-payment-error` — where errors like declined cards are displayed.
+
+When there's nothing to pay, Forms Pro adds a `data-payment-inactive` attribute to the root element, which you can use to hide it.
+
+### Submitting with your own JavaScript
+
+If you submit your form with your own JavaScript, Forms Pro steps aside and leaves the payment to you. It exposes a small API on `window.FormsPro.payments` for this:
+
+| Method | Description |
+|--------|-------------|
+| `isActive(form)` | Whether the form has a payment to take, i.e. the payment field is visible and the amount is more than zero. |
+| `prepare(form)` | Validates the payment details, and opens the Apple Pay or Google Pay sheet when needed. Call it _before_ submitting the form. Throws if the details are invalid. |
+| `complete(form, response)` | Confirms the payment using the JSON response from submitting the form, then sends the visitor on to finish. Returns `false` when no payment is needed, i.e. the response has no `payment` key, in which case you should redirect to `json.redirect` yourself. Throws if the payment is declined. |
+| `isPaymentError(error)` | Whether an error thrown by `prepare()` or `complete()` came from the payment. Forms Pro has already displayed these. |
+
+```js
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const payments = window.FormsPro.payments;
+
+    try {
+        if (payments.isActive(form)) {
+            await payments.prepare(form);
+        }
+
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+        });
+
+        const json = await response.json();
+
+        if (!response.ok) {
+            // Display json.error against your fields...
+            return;
+        }
+
+        if (!(await payments.complete(form, json))) {
+            window.location.href = json.redirect;
+        }
+    } catch (error) {
+        if (!payments.isPaymentError(error)) {
+            // Something else went wrong, like a network error...
+        }
+    }
+});
+```
+
+Payment errors are displayed in the `data-payment-error` element for you. If you'd rather handle them yourself, listen for the `forms-pro:payment-error` event on the form. The message is available as `event.detail.message`.
+
+### Payments in the Control Panel
+
+Payments are visible alongside each submission in the Control Panel, so you can see how much the customer paid and whether the payment went through. Hover over the status dot to see the status.
+
+From a submission, you can view the payment in Stripe, or refund it without leaving the Control Panel. Refunds are only offered for paid submissions, to users who can delete the form's submissions.
 
 ## Multi-page forms
 
