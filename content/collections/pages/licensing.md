@@ -93,8 +93,10 @@ If any of the following rules match, the domain is considered _not public_ (lett
 - Is it a single segment? eg. `localhost`
 - Is it an IP address?
 - Does it use a port other than `80` or `443`?
-- Does it have a dev-related subdomain? `test.`, `testing.`, `sandbox.`,  `local.`, `dev.`, `stage.`, `staging.`, or `statamic.`
-- Does it use a dev-related TLD? `.local`, `.localhost`, `.test`, `.invalid`, `.example`, or `.wip`
+- Does it have a dev-related subdomain? `demo.`, `dev.`, `example.`, `example-dev.`, `local.`, `sandbox.`, `stage.`, `staging.`, `statamic.`, `test.`, or `testing.`
+    - On domains with four or more segments, the second segment is checked too, eg. `client.dev.example.com`
+- Does it use a dev-related TLD? `.dv`, `.example`, `.homestead`, `.host`, `.intra`, `.invalid`, `.local`, `.localhost`, `.rip`, or `.test`
+- Is it a dev tunnelling or preview domain? `.ngrok.io`, `.xip.io`, `.sharedwithexpose.com`, `.lndo.site`, `.ddev.site`, or `.onamp.dev` (Amp portals)
 
 ## Special Circumstances
 
