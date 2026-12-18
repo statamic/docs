@@ -21,7 +21,7 @@ Whichever approach you choose, know that it's designed to help you out. We’ve 
 
 ## Caveats
 
-* Protection only applies to the frontend of your site routed through Statamic (like entry URLs). Custom routes defined in your `routes/web.php` file and the Control Panel will be unaffected.
+* Protection only applies to the frontend of your site routed through Statamic (like entry URLs). Custom routes in your `routes/web.php` file, the Control Panel, the [REST API](/rest-api), and the [GraphQL API](/graphql) are unaffected.
 * Protected pages are automatically excluded from the [static cache](/static-caching#important-preface), unless the driver explicitly opts in by [marking itself cacheable](#cacheable-drivers).
 
 
