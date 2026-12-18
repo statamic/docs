@@ -23,6 +23,18 @@ options:
     type: string
     description: |
       Set the default value.
+  -
+    name: rich_text
+    type: 'boolean *false*'
+    description: |
+      Allow bold, italic, links, and other basic formatting in cells. Cells are saved as HTML. See [Rich Text](#rich-text).
+  -
+    name: buttons
+    type: array
+    description: |
+      The formatting buttons shown when text in a cell is selected. Only applies when `rich_text` is enabled.
+      You can choose from `bold`, `italic`, `underline`, `strikethrough`, `small`, `superscript`, `subscript`, `code` (inline), and `anchor`.
+      Default: `[bold, italic, underline, strikethrough, anchor]`.
 ---
 ## Data Structure
 
@@ -45,6 +57,32 @@ my_table:
 ```
 
 This data format makes it trivial when it comes time to render it templates.
+
+## Rich Text
+
+When the `rich_text` option is enabled, selecting text in a cell shows a formatting toolbar, letting you add bold, italic, links, and other inline formatting without writing Markdown.
+
+Each cell is saved as inline HTML:
+
+``` yaml
+my_table:
+  -
+    cells:
+      - Product
+      - Notes
+  -
+    cells:
+      - Statamic
+      - 'See <a href="https://statamic.com">the <strong>docs</strong></a>'
+```
+
+When saving, cells are cleaned so they only contain the formatting of the enabled buttons. Links are limited to `http`, `https`, `mailto`, `tel`, and relative URLs.
+
+Since the HTML is already clean, output the cells as-is. In Blade, use `{!! !!}` so the HTML isn't escaped. There's no need for the `markdown` modifier used in the examples below.
+
+:::warning
+Enabling `rich_text` on an existing table doesn't convert its content. Markdown will be shown as plain text, and anything resembling unsupported HTML tags will be removed the next time the entry is saved.
+:::
 
 ## Templating
 
