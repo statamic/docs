@@ -87,6 +87,6 @@ Although, a tag shouldn't be expecting this of you.
 ## Custom Routes
 If you're passing Carbon instances into templates yourself (eg. from a custom route), you should make sure they're all in UTC.
 
-Under the hood, Statamic's `Localize` middleware uses Carbon's [`toStringFormat`](https://carbon.nesbot.com/docs/#api-formatting) setting to determine how dates are outputted when PHP calls `__toString()` on a Carbon instance.
+Under the hood, Statamic's `Localize` middleware uses Carbon's [`toStringFormat`](https://carbon.nesbot.com/guide/date-time-manipulation/string-formatting.html) setting to determine how dates are outputted when PHP calls `__toString()` on a Carbon instance.
 
 You should ensure you're applying the `Localize` middleware to any custom routes in your application. If you're using `Route::statamic()` or the `statamic.web` middleware group, you'll already be using the `Localize` middleware.

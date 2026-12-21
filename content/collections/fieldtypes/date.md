@@ -151,7 +151,7 @@ When using Blade, you may also call the `->format` method on Carbon instances.
 
 ### Formatting localized Dates
 
-You can format localized dates with the [iso modifier](/modifiers/iso_format) and [ISO formatting options](https://carbon.nesbot.com/docs/#api-localization). This use Carbon's inner translations rather than language packages you need to install on every machine where you deploy your application.
+You can format localized dates with the [iso modifier](/modifiers/iso_format) and [ISO formatting options](https://carbon.nesbot.com/guide/getting-started/localization.html). This use Carbon's inner translations rather than language packages you need to install on every machine where you deploy your application.
 
 ::tabs
 
@@ -203,4 +203,4 @@ You can also override this on a per-field basis with the [`timezone`](#options) 
 
 
 
-[carbon]: https://carbon.nesbot.com/docs/
+[carbon]: https://carbon.nesbot.com/guide/getting-started/introduction.html
