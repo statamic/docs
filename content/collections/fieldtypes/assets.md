@@ -279,4 +279,4 @@ The values are *not* kept in sync. For example, if you change the entry's slug, 
 :::
 
 
-[carbon]: https://carbon.nesbot.com/docs/
+[carbon]: https://carbon.nesbot.com/guide/getting-started/introduction.html

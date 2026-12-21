@@ -468,7 +468,7 @@ You may provide Algolia-specific [settings](https://www.algolia.com/doc/api-refe
 
 #### Templating with Algolia
 
-We recommend using the [Javascript implementation](https://www.algolia.com/doc/api-client/getting-started/install/javascript/?language=javascript) to communicate directly with them for the frontend of your site. This bypasses Statamic entirely in the request lifecycle and is incredibly fast.
+We recommend using the [Javascript implementation](https://www.algolia.com/doc/libraries/sdk/install) to communicate directly with them for the frontend of your site. This bypasses Statamic entirely in the request lifecycle and is incredibly fast.
 
 
 ## Extras
