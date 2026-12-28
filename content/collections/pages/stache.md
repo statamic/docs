@@ -161,6 +161,12 @@ Stache::exclude('terms');
 
 Call this from a service provider's `boot` method. The store stays registered (queries still work through it), but it's skipped during warming and clearing.
 
+To exclude stores for a single run, pass a comma-separated list to the `--exclude` option of `stache:clear`, `stache:warm`, or `stache:refresh`:
+
+``` shell
+php please stache:refresh --exclude=entries,terms
+```
+
 :::tip
 The [Eloquent Driver](https://github.com/statamic/eloquent-driver) handles this automatically for whichever repositories you've configured it to manage.
 :::
