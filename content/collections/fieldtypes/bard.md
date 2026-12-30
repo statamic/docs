@@ -42,6 +42,11 @@ options:
     description: |
       Set `rel="noreferrer"` on all created links. Default: `false`.
   -
+    name: select_across_sites
+    type: boolean
+    description: |
+      Allow linking to entries from other sites. When enabled, links always point to the selected entry instead of its localization in the current site, and are output as absolute URLs. Default: `false`.
+  -
     name: fullscreen
     type: boolean
     description: |
