@@ -13,6 +13,11 @@ options:
     description: |
       Configure which collections you want to allow relationships with.
   -
+    name: select_across_sites
+    type: boolean
+    description: |
+      Allow selecting entries from other sites. When enabled, the field always links to the selected entry instead of its localization in the current site, and outputs an absolute URL. Default: `false`.
+  -
     name: container
     type: string
     description: >
