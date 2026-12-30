@@ -387,3 +387,9 @@ By default, these are stored in the cache. However, with increased traffic or si
     ```sh
     php please static:clear
     ```
+
+The `nocache_regions` table is created on your default database connection. To use a different one, set `STATAMIC_NOCACHE_DB_CONNECTION` to the name of a connection from `config/database.php` before running the migration:
+
+```env
+STATAMIC_NOCACHE_DB_CONNECTION=nocache
+```
