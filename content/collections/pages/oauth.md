@@ -86,6 +86,14 @@ Users can connect their account to any configured providers from their Control P
 
 On the front-end, build your own connect/disconnect UI with the [`oauth` tags][tag].
 
+Connections are stored in `storage/statamic/oauth`, with one file per provider (e.g. `github.php`). This is the case even when you [store users in a database](/tips/storing-users-in-a-database).
+
+:::warning
+Make sure `storage/statamic/oauth` persists between deployments and is shared by all of your servers. [Zero downtime deployment](/tips/zero-downtime-deployments#understanding-the-folder-structure) services typically share the `storage` directory between releases for you.
+
+If a provider's file is lost, the user accounts are still there, but Statamic can't match them to the provider anymore. Users will be refused when logging in with OAuth, because an account with their email address already exists. They'll need to log in another way and connect the provider again.
+:::
+
 ## Configuration
 
 Everything lives in `config/statamic/oauth.php`.
