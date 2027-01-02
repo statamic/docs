@@ -39,6 +39,7 @@ These work well with Statamic out of the box.
 - [OVH](https://www.ovhcloud.com/) - France & Canada
 - [Panthur](https://www.panthur.com.au/) - Sydney, Australia
 - [SiteHost](https://sitehost.nz/) - New Zealand & Australia
+- [turbopress](https://turbopress.io/en/web-hosting/) - Germany
 - [Vultr](https://www.vultr.com/) - Worldwide
 
 #### Paired with a deployment tool
